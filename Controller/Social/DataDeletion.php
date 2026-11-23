@@ -104,13 +104,21 @@ class DataDeletion extends AbstractSocial implements CsrfAwareActionInterface
     {
         $param = $this->getRequest()->getParams();
 
+        $data = null;
         if (isset($param['type']) && $param['type'] === 'facebook' && isset($param['signed_request'])) {
-            $signed_request = $param['signed_request'];
-            $data           = $this->parseSignedRequest($signed_request);
-            if ($data && $data['user_id']) {
-                $this->apiObject->load($data['user_id'], 'social_id');
+            $data = $this->parseSignedRequest($param['signed_request']);
+        }
+        if ($data && isset($data['user_id'])) {
+            if ($data['user_id']) {
+                $socialCustomerId = $this->apiObject->getCollection()
+                    ->addFieldToFilter('social_id', $data['user_id'])
+                    ->addFieldToFilter('type', 'facebook')
+                    ->getFirstItem()
+                    ->getId();
                 try {
-                    $this->apiObject->delete();
+                    if ($socialCustomerId) {
+                        $this->apiObject->load($socialCustomerId)->delete();
+                    }
                 } catch (Exception $e) {
                     $this->_logger->warning($e->getMessage());
 
@@ -149,14 +157,24 @@ class DataDeletion extends AbstractSocial implements CsrfAwareActionInterface
      */
     public function parseSignedRequest($signedRequest)
     {
-        [$encoded_sig, $payload] = explode('.', $signedRequest, 2);
+        $parts = explode('.', (string) $signedRequest);
+        if (count($parts) !== 2) {
+            return null;
+        }
+        [$encoded_sig, $payload] = $parts;
 
         $this->apiHelper->setType('facebook');
-        $secret       = $this->apiHelper->getAppSecret();
+        $secret = $this->apiHelper->getAppSecret();
+        if ($secret === '') {
+            return null;
+        }
         $sig          = $this->base64UrlDecode($encoded_sig);
-        $data         = json_decode($this->base64UrlDecode($payload), true);
         $expected_sig = hash_hmac('sha256', $payload, $secret, $raw = true);
-        if ($sig !== $expected_sig) {
+        if (!hash_equals($expected_sig, (string) $sig)) {
+            return null;
+        }
+        $data = json_decode($this->base64UrlDecode($payload), true);
+        if (!is_array($data)) {
             return null;
         }
 
