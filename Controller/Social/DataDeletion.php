@@ -107,6 +107,11 @@ class DataDeletion extends AbstractSocial implements CsrfAwareActionInterface
         $data = null;
         if (isset($param['type']) && $param['type'] === 'facebook' && isset($param['signed_request'])) {
             $data = $this->parseSignedRequest($param['signed_request']);
+            if (!$data) {
+                return $this->getResponse()
+                    ->setHttpResponseCode(403)
+                    ->representJson(json_encode(['error' => 'Invalid signed request']));
+            }
         }
         if ($data && isset($data['user_id'])) {
             if ($data['user_id']) {
