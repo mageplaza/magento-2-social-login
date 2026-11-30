@@ -9,7 +9,7 @@
     "roave/security-advisories": "dev-master"
   },
   "type": "magento2-module",
-  "version": "4.1.25",
+  "version": "4.1.26",
   "license": "proprietary",
   "authors": [
     {
