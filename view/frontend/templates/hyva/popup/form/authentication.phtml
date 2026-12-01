@@ -213,12 +213,16 @@
                     const username   = this.$refs['customer-email'].value;
                     const password   = this.$refs['customer-password'].value;
                     const formKey    = hyva.getFormKey();
+                    const recaptcha  = form.querySelector('[name="g-recaptcha-response"]');
                     const bodyFields = {
                         'username': username,
                         'password': password,
                         'formKey': formKey
 
                     };
+                    if (recaptcha) {
+                        bodyFields['g-recaptcha-response'] = recaptcha.value;
+                    }
                     appendLoading('.social-login.authentication .social-login-customer-authentication .block-content');
 
                     fetch(socialPopupForm.formLoginUrl, {
