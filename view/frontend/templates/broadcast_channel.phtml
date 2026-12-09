@@ -102,6 +102,12 @@ $helperData = $this->helper(\Mageplaza\SocialLogin\Helper\Data::class);
                 lastNameInput.value = event.data.data.lastName;
                 form.appendChild(lastNameInput);
             }
+
+            const modal = document.querySelector('.wrap-modal-login');
+            if (modal && !modal.open && typeof window.openMyDialog === 'function') {
+                modal.classList.add('<?= /* @noEscape */ $helperData->getPopupEffect() ?>-appear');
+                window.openMyDialog();
+            }
             <?php endif;?>
         }
     };
