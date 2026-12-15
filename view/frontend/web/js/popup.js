@@ -290,6 +290,7 @@ define(
                             'buttons': [],
                             'parentModalClass': '_has-modal request-popup-has-modal'
                         };
+                        wrapper.removeClass('mfp-hide');
                         modal(options, wrapper);
                         wrapper.modal('openModal');
                     }
